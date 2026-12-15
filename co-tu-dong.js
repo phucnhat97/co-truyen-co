@@ -24,6 +24,8 @@ const mine = () => [...me().board, ...me().bench].filter(Boolean);
 const busy = () => fighting || m.winner !== null || !me().alive || !$('modal').hidden;
 const picture = (id) => `img/${id === 'thachsanh' ? 'thachsanh_that' : id}.jpg`;
 // Ảnh chưa có thì hiện biểu tượng.
+// Chữ dài cho máy tính, chữ ngắn cho điện thoại.
+const label = (long, short) => `<span class="long">${long}</span><span class="short">${short}</span>`;
 const photo = (id) => `<b class="emo">${info(id).icon}</b><img src="${picture(id)}" alt="${nameOf(id)}" draggable="false" onerror="this.remove()">`;
 const itemIcon = (key) => `<i class="item ${ITEMS[key].part ? '' : 'full'}" data-tip="item:${key}"><b>${ITEMS[key].icon}</b><img src="img/${ITEMS[key].img}.jpg" alt="" draggable="false" onerror="this.remove()"></i>`;
 const colorOf = (id) => COLORS[info(id).el];
@@ -136,7 +138,7 @@ function renderPlayers() {
     d.className = `player ${i === seat ? 'me' : (fighting && i === foeIndex) || i === scouting ? 'foe' : ''} ${hp > 0 ? '' : 'out'}`;
     d.dataset.tip = `player:${i}`;
     d.innerHTML = `<i class="avatar" style="background-image:url(${picture(AVATARS[i])})"></i>
-      <div>${p.alive ? '' : p.place ? `<em>#${p.place}</em> ` : ''}${online ? online.mark(i) : ''}${p.name}<span>${hot ? (p.streak > 0 ? '🔥' : '❄️') + Math.abs(p.streak) : ''} ♥${hp}</span><div class="meter"><i style="width:${(100 * hp) / START_HP}%"></i></div></div>`;
+      <div><b class="who">${p.alive ? '' : p.place ? `<em>#${p.place}</em> ` : ''}${online ? online.mark(i) : ''}${p.name}</b><span>${hot ? `<i class="run">${p.streak > 0 ? '🔥' : '❄️'}${Math.abs(p.streak)}</i>` : ''} ♥${hp}</span><div class="meter"><i style="width:${(100 * hp) / START_HP}%"></i></div></div>`;
     d.onclick = () => { if (i !== seat && !fighting && $('modal').hidden && p.alive) { scouting = scouting === i ? null : i; render(); } };
     return d;
   }));
@@ -147,7 +149,7 @@ function renderTraits(list, box = $('syn')) {
   box.innerHTML = rows.map(([key, { n, level }]) => {
     const t = traitInfo(key), next = STEPS[level];
     return `<div class="trait lv${level}" data-key="${key}" data-tip="trait:${key}" style="--c:${t.color}">
-      <span class="hex">${t.icon}</span><div><b>${t.name} <em>${n}${next ? `/${next}` : ''}</em></b>${level ? t.text(level - 1) : ''}</div></div>`;
+      <span class="hex">${t.icon}</span><div><b>${t.name} <em>${n}${next ? `/${next}` : ''}</em></b>${level ? `<span class="does">${t.text(level - 1)}</span>` : ''}</div></div>`;
   }).join('') || '<div class="trait"><span class="hex">✦</span><div>Đặt 2 quân khác nhau cùng hệ hoặc cùng tộc để được thưởng</div></div>';
 }
 
@@ -177,7 +179,7 @@ function glowTrait(key, board) {
 
 function renderItems() {
   const p = me();
-  $('cores').innerHTML = p.cores.map((k) => `<span class="core" data-tip="core:${k}">${CORES[k].icon} ${CORES[k].name}</span>`).join('');
+  $('cores').innerHTML = p.cores.map((k) => `<span class="core" data-tip="core:${k}">${CORES[k].icon}<span class="nm"> ${CORES[k].name}</span></span>`).join('');
   $('items').innerHTML = p.items.length ? '' : '<small>Đánh thắng quái để nhặt vật phẩm</small>';
   p.items.forEach((key, i) => {
     const b = document.createElement('button');
@@ -219,8 +221,8 @@ function renderShop(p) {
     const helps = !p.board.some((u) => u && u.id === id) && [h.el, h.clan].some((key) => team[key] && STEPS.includes(team[key].n + 1));
     d.className = `offer t${price(id)} ${p.gold < price(id) ? 'poor' : ''} ${same === 2 ? 'ready' : ''}`;
     d.style.setProperty('--c', COLORS[h.el]);
-    d.innerHTML = `${photo(id)}<span class="kind" data-tip="trait:${h.el}">${ELEMENTS[h.el].icon} ${ELEMENTS[h.el].name}</span><span class="kind clan" data-tip="trait:${h.clan}" style="--c:${CLANS[h.clan].color}">${CLANS[h.clan].icon} ${CLANS[h.clan].name}</span>
-      ${same ? `<span class="own">${same}/3</span>` : helps ? '<span class="own help">đủ mốc</span>' : ''}<span class="stat">⚔${atk} ♥${hp} ${SKILLS[h.skill].icon}</span>
+    d.innerHTML = `${photo(id)}<span class="kind" data-tip="trait:${h.el}">${ELEMENTS[h.el].icon}<span class="nm"> ${ELEMENTS[h.el].name}</span></span><span class="kind clan" data-tip="trait:${h.clan}" style="--c:${CLANS[h.clan].color}">${CLANS[h.clan].icon}<span class="nm"> ${CLANS[h.clan].name}</span></span>
+      ${same ? `<span class="own">${same}/3</span>` : helps ? '<span class="own help">' + label('đủ mốc', '✨') + '</span>' : ''}<span class="stat">⚔${atk} ♥${hp} ${SKILLS[h.skill].icon}</span>
       <div class="info"><span>${nameOf(id)}</span><span>💰${price(id)}</span></div>`;
     d.dataset.tip = `hero:${id}`;
     d.onclick = () => {
@@ -282,15 +284,16 @@ function render() {
   const over = m.winner !== null, top = p.level >= MAX_LEVEL;
   $('gold').textContent = `💰 ${p.gold}`;
   $('income').textContent = `Vòng sau: 5 + lãi ${m.interestOf(p)} + chuỗi ${m.streakGold(p)}`;
-  $('level').innerHTML = `<b>Cấp ${p.level}</b> · ${onBoard}/${m.limit(p)} quân<div class="meter xp"><i style="width:${top ? 100 : (100 * p.xp) / XP_NEED[p.level]}%"></i></div>${top ? 'Cấp cao nhất' : `${p.xp}/${XP_NEED[p.level]} kinh nghiệm`}`;
+  $('level').innerHTML = `<b>Cấp ${p.level}</b> · ${onBoard}/${m.limit(p)} quân <div class="meter xp"><i style="width:${top ? 100 : (100 * p.xp) / XP_NEED[p.level]}%"></i></div>${top ? 'Cấp cao nhất' : `<span>${p.xp}/${XP_NEED[p.level]}<span class="long"> kinh nghiệm</span></span>`}`;
   $('buyxp').disabled = fighting || over || !p.alive || top || p.gold < XP_COST;
   $('reroll').disabled = fighting || over || !p.alive || (p.gold < 1 && !p.freeRoll);
-  $('reroll').textContent = p.freeRoll ? 'Đổi quân (miễn phí)' : 'Đổi quân (1 vàng)';
-  $('lock').textContent = p.locked ? '🔒 Đang giữ' : '🔓 Giữ cửa hàng';
+  $('reroll').innerHTML = p.freeRoll ? label('Đổi quân (miễn phí)', 'Đổi lá<br>miễn phí') : label('Đổi quân (1 vàng)', 'Đổi lá<br>1💰');
+  $('lock').innerHTML = p.locked ? label('🔒 Đang giữ', '🔒<br>Đang giữ') : label('🔓 Giữ cửa hàng', '🔓<br>Giữ lá');
   $('lock').classList.toggle('held', p.locked);
   $('lock').disabled = fighting || over;
   $('sell').disabled = !chosen || fighting;
-  $('sell').textContent = chosen ? `Bán (+${m.worth(chosen)} vàng)` : 'Bán quân';
+  $('sell').innerHTML = chosen ? label(`Bán (+${m.worth(chosen)} vàng)`, `Bán<br>+${m.worth(chosen)}💰`) : label('Bán quân', 'Bán<br>quân');
+  document.body.classList.toggle('fighting', fighting);
 
   const canBuy = p.shop.some((id) => id && p.gold >= price(id)) && p.bench.includes(null);
   $('hint').textContent = over ? ''
@@ -616,6 +619,7 @@ async function showFight(r, hp) {
   $('modal').hidden = true;
   picked = holding = scouting = null;
   fighting = true;
+  document.body.classList.add('fighting');
   shownHp = hp;
   ['buyxp', 'reroll', 'lock', 'sell', 'fight'].forEach((id) => { $(id).disabled = true; });
   $('hint').textContent = 'Đang giao chiến…';
@@ -685,10 +689,12 @@ $('sell').onclick = () => { if (!busy() && picked !== null) { act('sell', picked
 $('speed').onclick = () => {
   fast = fast === 1 ? 2 : fast === 2 ? 4 : 1;
   FX.speed = fast;
-  $('speed').textContent = `Tốc độ x${fast}`;
+  $('speed').innerHTML = `<span class="long">Tốc độ </span>x${fast}`;
 };
 $('restart').onclick = () => (online ? online.leave() : start());
 $('count').onchange = start;
+$('menu').onclick = (e) => { e.stopPropagation(); document.body.classList.toggle('menu'); document.querySelector('details').open = true; };
+addEventListener('click', (e) => { if (!e.target.closest('details, #count')) document.body.classList.remove('menu'); });
 // Phím tắt giống cờ tự động quen thuộc.
 addEventListener('keydown', (e) => {
   const id = { d: 'reroll', f: 'buyxp', e: 'sell', g: 'lock' }[e.key.toLowerCase()];

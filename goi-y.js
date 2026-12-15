@@ -1,5 +1,5 @@
 // Bảng gợi ý khi rê chuột. Phần tử nào có data-tip="loại:khóa" thì được giải thích ở đây.
-// Trên điện thoại: chạm để xem, chạm chỗ khác để đóng (quân và lá bài đã có bảng riêng khi chọn).
+// Trên điện thoại: chạm hệ, tộc, người chơi để xem; quân, lá bài, nút bấm thì giữ ngón tay (chạm là dùng luôn).
 (() => {
   const box = document.createElement('div');
   box.id = 'tip';
@@ -161,7 +161,30 @@
     box.hidden = true;
     document.querySelectorAll('.member').forEach((p) => p.classList.remove('member'));
   }
+  // Giữ ngón tay: hiện bảng và bỏ qua cú chạm đó, để không lỡ tay mua hoặc bán.
+  let hold = 0, held = false, from = null;
+  addEventListener('pointerdown', (e) => {
+    clearTimeout(hold);
+    held = false;
+    const el = e.pointerType === 'touch' && e.target.closest('[data-tip]');
+    if (!el) return;
+    from = e;
+    hold = setTimeout(() => {
+      held = true;
+      target = el;
+      box.hidden = false;
+      draw();
+      box.style.left = `${(innerWidth - box.offsetWidth) / 2}px`;
+      box.style.top = `${e.clientY > innerHeight / 2 ? Math.max(6, Math.min(50, e.clientY - 60 - box.offsetHeight)) : Math.max(6, innerHeight - box.offsetHeight - 6)}px`;
+    }, 350);
+  });
+  addEventListener('pointermove', (e) => { if (from && Math.hypot(e.clientX - from.clientX, e.clientY - from.clientY) > 12) clearTimeout(hold); });
+  for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => clearTimeout(hold));
+  addEventListener('click', (e) => { if (held) { held = false; e.stopPropagation(); e.preventDefault(); } }, true);
+  addEventListener('contextmenu', (e) => { if (from && from.pointerType === 'touch') e.preventDefault(); });
+
   function track(e) {
+    if (held) return;
     let next = e.target.closest ? e.target.closest('[data-tip]') : null;
     if (next && e.pointerType === 'touch' && /^(unit|hero|button|tile)/.test(next.dataset.tip)) next = null;
     if (!next) return hide();

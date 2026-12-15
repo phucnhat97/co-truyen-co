@@ -43,6 +43,7 @@
   .player.me { border-color: var(--gold); } .player.me .avatar { border-color: #ffd76a; }
   .player.foe { border-color: #ff5a3c; box-shadow: 0 0 12px #ff5a3c88; } .player.out { opacity: .35; filter: grayscale(1); }
   .player { cursor: pointer; }
+  #loot { display: flex; flex-direction: column; gap: 6px; }
   #cores { display: flex; flex-wrap: wrap; gap: 4px; }
   .core { font-size: 12px; font-weight: 700; padding: 3px 8px; background: linear-gradient(#4b3a7a, #241b42); border: 1px solid #a58bf0; border-radius: 12px; }
   #bag { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px; font-size: 12px; }
@@ -220,7 +221,10 @@
   details { font-size: 13px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; margin-bottom: 6px; }
   details ul { margin: 6px 0 0 18px; }
 
-  @media (max-width: 560px) { .tag { display: none; } .unit { width: calc(var(--u) * .74); margin-left: calc(var(--u) * -.37); height: calc(var(--u) * .92); } }
+  .short, #menu { display: none; }
+  .piece, .offer, .lot, .slot { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+
+  /* Màn hình hẹp vừa (máy tính bảng) */
   @media (max-width: 1000px) {
     :root { --w: min(88px, calc((100vw - 50px) / 7.8)); }
     main { padding: 6px 4px 12px; }
@@ -228,12 +232,73 @@
     #table { grid-template-columns: minmax(0, 1fr); gap: 4px; }
     #players { flex-direction: row; width: 100%; gap: 4px; }
     aside { flex-direction: row; flex-wrap: wrap; justify-content: center; padding-top: 0; gap: 4px; }
-    #right { display: contents; } #players { order: -1; } #bag, #cores { width: 100%; justify-content: center; } #items { grid-template-columns: repeat(auto-fill, 38px); } .ring { height: 270px; } .corecard { width: 100%; min-height: 0; padding: 12px; } .corecard i { font-size: 34px; }
-    #round { order: 3; margin: 0 auto; } .player { flex: 1; min-width: 0; font-size: 11px; padding: 2px 6px 2px 2px; gap: 4px; } .player .avatar { width: 28px; height: 28px; }
-    .trait { padding: 2px 6px; font-size: 11px; } .trait .hex { width: 22px; height: 24px; font-size: 11px; } .trait b { font-size: 11px; }
-    #dock { grid-template-columns: 1fr 1fr; } #mid { grid-column: 1 / -1; order: -1; } #shop { gap: 3px; }
-    .offer .help { display: none; } .offer { height: 108px; } .offer .info { font-size: 11px; padding: 3px 4px; } .offer .kind, .offer .stat, .offer .own { font-size: 10px; }
-    #fight { font-size: 17px; }
+    #right { display: contents; } #players { order: -1; } #bag, #cores { width: 100%; justify-content: center; } #items { grid-template-columns: repeat(auto-fill, 38px); }
+    #round { order: 3; margin: 0 auto; } .player { flex: 1; min-width: 0; }
+    #dock { grid-template-columns: 1fr 1fr; } #mid { grid-column: 1 / -1; order: -1; }
+  }
+
+  /* Điện thoại: mọi thứ nằm gọn trong một màn hình, chữ rút thành biểu tượng, giữ ngón tay để xem chi tiết */
+  @media (max-width: 700px), (max-height: 520px) {
+    :root { --w: min(calc((100vw - 34px) / 7.25), calc((100dvh - 412px) / 5.2)); --tilt: 36deg; --stand: -50deg; }
+    .long { display: none; } .short { display: inline; }
+    body { height: 100dvh; min-height: 0; overflow: hidden; }
+    main { height: 100dvh; padding: 4px 6px 6px; display: flex; flex-direction: column; gap: 4px; }
+    #table, #right, #dock .side { display: contents; }
+
+    header { position: relative; flex-wrap: nowrap; margin: 0; gap: 6px; } h1 { display: none; }
+    #menu { display: block; } #menu, #friends, #restart { padding: 5px 10px; font-size: 13px; }
+    #round { order: 0; flex: 1; justify-content: center; margin: 0; padding: 2px 6px; gap: 4px; } #round b { margin-right: 2px; white-space: nowrap; font-size: 12px; } #round span { width: 22px; height: 22px; font-size: 12px; }
+    #clock { min-width: 0; font-size: 15px; }
+    #count, #restart { display: none; }
+    body.menu #count:not([hidden]), body.menu #restart { display: block; position: absolute; z-index: 13; right: 0; top: 36px; width: 170px; padding: 10px; } body.menu #restart { top: 82px; }
+    details { display: none; } body.menu details { display: block; position: fixed; z-index: 12; left: 6px; right: 6px; top: 132px; max-height: calc(100dvh - 140px); overflow: auto; margin: 0; box-shadow: 0 0 0 100vmax #000a; }
+
+    #players { order: 0; flex: none; flex-direction: row; gap: 4px; }
+    .player { flex: 1; min-width: 0; gap: 4px; padding: 2px 6px 2px 2px; font-size: 11px; line-height: 1.2; border-radius: 18px 5px 5px 18px; } .player .avatar { width: 28px; height: 28px; border-width: 1px; }
+    .player > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; } .player .who { grid-column: 1 / -1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .player span { float: none; } .player .meter { grid-area: 2 / 1; height: 6px; margin: 0; align-self: center; } .player > div > span { grid-area: 2 / 2; padding-left: 4px; } .player .run { display: none; }
+
+    #syn { flex: none; display: flex; flex-flow: row nowrap; justify-content: safe center; gap: 4px; min-height: 28px; overflow-x: auto; padding: 0; scrollbar-width: none; }
+    .trait, .trait.lv0 { flex: none; gap: 4px; padding: 2px 7px 2px 3px; border-left-width: 2px; border-radius: 4px; } .trait .hex, .trait.lv0 .hex { width: 21px; height: 24px; font-size: 11px; } .trait b { font-size: 11px; } .trait .does { display: none; }
+
+    #stage { order: 2; flex: 1 1 auto; min-height: 0; height: auto; perspective: 1100px; } #world { top: 50%; width: calc(var(--w) * 7 + 12px); }
+    .slab { padding: 12px 6px 6px; } .slab.small { width: calc(var(--w) * 7 + 6px); margin-top: 26px; padding: 4px; } .lip { height: 16px; } .small .lip { height: 10px; }
+    #bench .tile { --u: calc(var(--w) * .95); height: calc(var(--w) * .9); }
+    .unit { width: calc(var(--u) * .78); margin-left: calc(var(--u) * -.39); height: calc(var(--u) * .94); } .creep .unit { width: calc(var(--u) * .84); margin-left: calc(var(--u) * -.42); height: calc(var(--u) * 1); }
+    .tag { display: none; } .gear { bottom: 2px; } .gear .item { width: calc(var(--u) * .24); height: calc(var(--u) * .24); } .stars { font-size: calc(var(--u) * .2); top: calc(var(--u) * -.31); }
+
+    #loot { order: 3; flex: none; display: flex; flex-direction: row; align-items: center; gap: 6px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+    #bag { flex: 1; min-width: 0; width: auto; display: flex; align-items: center; gap: 6px; padding: 2px 6px; } #bag b.head { margin: 0; font-size: 15px; } #items { display: flex; flex: 1; gap: 4px; min-height: 32px; align-items: center; overflow-x: auto; scrollbar-width: none; } #items .slot { flex: none; width: 32px; } #items small { font-size: 11px; }
+    #cores { flex: none; width: auto; flex-wrap: nowrap; gap: 3px; } .core { padding: 4px 7px; font-size: 14px; } .core .nm { display: none; }
+    #hint { order: 4; flex: none; margin: 0; min-height: 18px; font-size: 12.5px; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    #dock { order: 5; flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.9fr); gap: 5px; padding: 5px; }
+    #mid { grid-column: 1 / -1; order: 1; } #odds, #income { display: none; } #shop { gap: 4px; }
+    #gold { order: 0; grid-column: 1 / 3; text-align: left; font-size: 18px; line-height: 24px; } #level { order: 0; grid-column: 3 / -1; display: flex; align-items: center; justify-content: flex-end; gap: 6px; line-height: 24px; white-space: nowrap; } #level .meter { width: 54px; margin: 0; } 
+    #dock button { order: 2; height: 44px; padding: 0; font-size: 12px; white-space: nowrap; overflow: hidden; line-height: 1.15; } #dock #fight { order: 3; font-size: 15px; }
+    body.fighting #sell { display: none; } body:not(.fighting) #speed { display: none; }
+
+    /* Lá bài: mặt tướng để trống, hệ và tộc là hai chấm tròn, tên một dòng ở dưới */
+    .offer { height: clamp(92px, 15dvh, 124px); border-radius: 6px; } .offer:hover { transform: none; } .offer img { height: calc(100% - 20px); object-position: 50% 0; } .offer .stat { display: none; }
+    .offer .kind { left: 2px; top: 2px; width: 20px; height: 20px; display: grid; place-items: center; padding: 0; font-size: 11px; border: 1.5px solid var(--c); border-radius: 50%; } .offer .kind.clan { top: 24px; } .offer .kind .nm { display: none; }
+    .offer .own { right: 2px; top: 2px; padding: 0 5px; font-size: 11px; line-height: 18px; }
+    .offer .info { height: 20px; padding: 0 4px; font-size: 11px; line-height: 20px; background: linear-gradient(90deg, var(--tier), #0b141e 130%); } .offer .info span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .offer .info span:last-child { position: absolute; right: 2px; bottom: 22px; padding: 0 5px; line-height: 17px; border-radius: 9px; background: #070d15e0; color: #ffd76a; }
+
+    #banner { top: 21%; font-size: 17px; padding: 8px 14px; } .float { scale: .72; } #info { top: 0; font-size: 12px; padding: 6px 10px; } #modal h2 { font-size: 22px; } #modal { gap: 8px; padding: 10px; } #modal p { font-size: 13px; }
+    .cores3 { gap: 8px; width: 100%; margin: 4px 0; } .corecard { width: 100%; min-height: 0; display: grid; grid-template-columns: 48px 1fr; gap: 2px 10px; padding: 12px; text-align: left; } .corecard i { grid-row: 1 / 3; font-size: 36px; } .corecard b { font-size: 16px; } .corecard span { font-size: 13px; }
+    .ring { height: min(300px, 50dvh); --r: min(150px, 38vw); } .lot { left: -46px; top: -66px; width: 92px; height: 132px; } .lot > span { font-size: 11px; padding: 3px 2px; } .lot small { font-size: 9.5px; } .lot .item { width: 28px; height: 28px; }
+    .heroes { grid-template-columns: repeat(4, minmax(0, 1fr)); } #tip { max-height: calc(100dvh - 12px); overflow: hidden; } #tip .heroes.small { grid-template-columns: repeat(8, 1fr); }
+  }
+
+  @media (max-width: 700px) and (max-height: 660px) { :root { --w: min(calc((100vw - 34px) / 7.25), calc((100dvh - 370px) / 5.2)); } .offer { height: 78px; } #dock button { height: 36px; } #hint { min-height: 16px; line-height: 16px; } #players .avatar { width: 24px; height: 24px; } }
+
+  /* Điện thoại xoay ngang: sân bên trái, cửa hàng bên phải */
+  @media (max-height: 520px) and (orientation: landscape) {
+    :root { --w: min(calc((100vw - 330px) / 7.3), calc((100dvh - 22px) / 5.6)); }
+    main { display: grid; grid-template-columns: minmax(0, 1fr) 290px; grid-template-rows: auto auto auto auto auto 1fr; column-gap: 8px; }
+    header { grid-area: 1 / 2; } #players { grid-area: 2 / 2; } #syn { grid-area: 3 / 2; } #loot { grid-area: 4 / 2; } #hint { grid-area: 5 / 2; } #dock { grid-area: 6 / 2; align-self: end; } #stage { grid-area: 1 / 1 / 7 / 2; }
+    .player .avatar { display: none; } .player { padding: 2px 6px; border-radius: 5px; } #round span:nth-of-type(n+5) { display: none; } .offer { height: clamp(70px, 24dvh, 110px); } #dock button { height: 34px; font-size: 11px; }
+    .corecard { width: 31%; } .cores3 { flex-wrap: nowrap; }
   }
 </style>
 </head>
@@ -244,7 +309,8 @@
     <div id="round"></div>
     <div>
       <b id="clock" hidden></b>
-      <button id="friends">👥 Chơi với bạn</button>
+      <button id="friends">👥<span class="long"> Chơi với bạn</span></button>
+      <button id="menu" aria-label="Thêm">☰</button>
       <select id="count" aria-label="Số đối thủ"><option value="2">1 đối thủ</option><option value="3">2 đối thủ</option><option value="4" selected>3 đối thủ</option></select>
       <button id="restart">Ván mới</button>
     </div>
@@ -267,8 +333,8 @@
       <li><b>Tiền lãi:</b> để dành mỗi 10 vàng được thêm 1 vàng mỗi vòng (tối đa 5). Chuỗi thắng hoặc chuỗi thua cũng được thưởng.</li>
       <li><b>Các vòng:</b> 🐾 đánh quái nhặt đồ · 💠 chọn lõi nâng cấp · 🏮 Chợ Tiên lấy tướng miễn phí · ⚔ đấu người chơi.</li>
       <li><b>Chơi với bạn (2 đến 4 người):</b> bấm 👥, một người tạo phòng rồi gửi mã 4 số hoặc link mời. Mỗi vòng có giờ, ai cũng bấm SẴN SÀNG thì đánh luôn. Ai rớt mạng thì máy chơi thay tới khi vào lại.</li>
-      <li><b>Phím tắt:</b> D đổi quân, F mua kinh nghiệm, E bán quân, G giữ cửa hàng. Chạm tên đối thủ để xem đội của họ.</li>
-      <li><b>Xem chi tiết:</b> rê chuột vào bất cứ đâu (hệ, tộc, tướng, vật phẩm, vòng đấu, nút bấm).</li>
+      <li><b>Phím tắt trên máy tính:</b> D đổi quân, F mua kinh nghiệm, E bán quân, G giữ cửa hàng. Chạm tên đối thủ để xem đội của họ.</li>
+      <li><b>Xem chi tiết:</b> rê chuột (trên điện thoại: giữ ngón tay) vào bất cứ đâu (hệ, tộc, tướng, vật phẩm, vòng đấu, nút bấm).</li>
     </ul>
   </details>
   <div id="table">
@@ -280,7 +346,7 @@
         <div class="slab small"><div class="top"></div><div class="lip"></div><div id="bench"></div></div>
       </div>
     </div>
-    <aside id="right"><div id="players"></div><div id="cores"></div><div id="bag"><b class="head">🎒 Vật phẩm</b><div id="items"></div></div></aside>
+    <aside id="right"><div id="players"></div><div id="loot"><div id="cores"></div><div id="bag"><b class="head">🎒<span class="long"> Vật phẩm</span></b><div id="items"></div></div></div></aside>
   </div>
   <div id="hint"></div>
   <div id="dock">
@@ -288,7 +354,7 @@
       <div id="gold" data-tip="gold"></div>
       <div id="income" data-tip="gold"></div>
       <div id="level" data-tip="level"></div>
-      <button id="buyxp" data-tip="button:buyxp">Mua kinh nghiệm (4 vàng)</button>
+      <button id="buyxp" data-tip="button:buyxp"><span class="long">Mua kinh nghiệm (4 vàng)</span><span class="short">Lên cấp<br>4💰</span></button>
       <button id="reroll" data-tip="button:reroll">Đổi quân (1 vàng)</button>
     </div>
     <div id="mid"><div id="odds" data-tip="odds"></div><div id="shop"></div></div>
@@ -296,7 +362,7 @@
       <button id="fight" data-tip="button:fight"></button>
       <button id="lock" data-tip="button:lock"></button>
       <button id="sell" data-tip="button:sell">Bán quân</button>
-      <button id="speed" data-tip="button:speed">Tốc độ x1</button>
+      <button id="speed" data-tip="button:speed"><span class="long">Tốc độ </span>x1</button>
     </div>
   </div>
 </main>
@@ -304,12 +370,12 @@
 <div id="room" hidden></div>
 <div id="net" hidden></div>
 <div id="banner"></div>
-<script src="cards.js?v=mxocenp9"></script>
-<script src="du-lieu-co.js?v=mxocenp9"></script>
-<script src="arena.js?v=mxocenp9"></script>
-<script src="hieu-ung.js?v=mxocenp9"></script>
-<script src="co-tu-dong.js?v=mxocenp9"></script>
-<script src="goi-y.js?v=mxocenp9"></script>
-<script src="phong.js?v=mxocenp9"></script>
+<script src="cards.js?v=mxodekr1"></script>
+<script src="du-lieu-co.js?v=mxodekr1"></script>
+<script src="arena.js?v=mxodekr1"></script>
+<script src="hieu-ung.js?v=mxodekr1"></script>
+<script src="co-tu-dong.js?v=mxodekr1"></script>
+<script src="goi-y.js?v=mxodekr1"></script>
+<script src="phong.js?v=mxodekr1"></script>
 </body>
 </html>
